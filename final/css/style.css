@@ -1,0 +1,389 @@
+/* The Side Quest Map — final re-edit
+   Same map, same palette, same jokes. What is new is the HUD at the top,
+   the quest buttons, and the ending card. The original kept its styling
+   deliberately plain because the exercise was about layout; this version
+   is allowed to move. */
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #0f1a12;
+    color: #e8e3d0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    overflow: auto;
+}
+
+/* ---- the map ------------------------------------------------------- */
+
+#map {
+    position: relative;
+    min-width: 2600px;
+    min-height: 2600px;
+    background-color: #142417;
+    background-image:
+        linear-gradient(rgba(232, 227, 208, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232, 227, 208, 0.06) 1px, transparent 1px);
+    background-size: 100px 100px;
+}
+
+.camp {
+    position: absolute;
+    top: 150px;
+    left: 80px;
+    width: 420px;
+    padding: 24px 28px;
+    border: 3px double #c9b26b;
+    background-color: #1c2e20;
+}
+
+.claim {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dotted #7a9a7e;
+    opacity: 0.85;
+}
+
+h1 {
+    font-size: 36px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 0 0 12px 0;
+    text-align: center;
+    color: #c9b26b;
+}
+
+h2 { font-size: 22px; font-weight: bold; margin: 0 0 8px 0; }
+
+p { margin: 0 0 10px 0; line-height: 1.5; }
+
+.small { font-size: 14px; font-style: italic; opacity: 0.7; }
+
+.hint { text-decoration: underline; color: #c9b26b; }
+
+.hard { color: #d9534f; font-weight: bold; text-decoration: line-through; }
+
+#compass {
+    position: absolute;
+    top: 480px;
+    left: 620px;
+    width: 220px;
+    height: 220px;
+    opacity: 0.85;
+    z-index: 1;
+    /* the compass now drifts, because it never pointed anywhere useful */
+    animation: drift 24s ease-in-out infinite;
+}
+
+@keyframes drift {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(9deg); }
+}
+
+/* ---- side quests --------------------------------------------------- */
+
+.quest {
+    position: absolute;
+    width: 360px;
+    padding: 18px 22px;
+    border: 2px dashed #7a9a7e;
+    background-color: #0b140d;
+    color: #d6d1bd;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.quest:hover {
+    border-color: #c9b26b;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* a finished quest stops asking for anything */
+.quest.done {
+    border-style: solid;
+    border-color: #c9b26b;
+    background-color: #1c2e20;
+    opacity: 0.75;
+}
+
+.quest.done .do { display: none; }
+
+.quest.done::after {
+    content: "done";
+    display: inline-block;
+    font-size: 14px;
+    font-style: italic;
+    letter-spacing: 2px;
+    color: #c9b26b;
+}
+
+/* not enough hours left for this one */
+.quest.locked { opacity: 0.4; }
+.quest.locked .do { cursor: not-allowed; opacity: 0.5; }
+
+#quest-coffee   { top: 240px;  left: 1500px; }
+#quest-tabs     { top: 960px;  left: 300px;  }
+#quest-room     { top: 1160px; left: 2050px; }
+#quest-scroll   { top: 1560px; left: 1100px; }
+#quest-playlist { top: 2060px; left: 400px;  }
+#quest-call     { top: 460px;  left: 1950px; }
+#quest-outside  { top: 1850px; left: 1650px; }
+
+/* the button on every quest */
+.do {
+    margin-top: 6px;
+    padding: 8px 16px;
+    border: 2px solid #c9b26b;
+    background-color: transparent;
+    color: #c9b26b;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    font-style: italic;
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s;
+}
+
+.do:hover { background-color: #c9b26b; color: #0f1a12; }
+
+/* ---- the HUD ------------------------------------------------------- */
+
+#hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px 18px;
+    background-color: rgba(11, 20, 13, 0.94);
+    border-bottom: 2px solid #c9b26b;
+    font-size: 14px;
+}
+
+.hud-time { display: flex; align-items: center; gap: 10px; }
+
+.hud-label { letter-spacing: 1px; opacity: 0.75; }
+
+.hud-clock {
+    min-width: 2ch;
+    font-size: 24px;
+    font-weight: bold;
+    color: #c9b26b;
+    text-align: right;
+}
+
+.hud-track {
+    display: inline-block;
+    width: 180px;
+    height: 10px;
+    background-color: #1c2e20;
+    border: 1px solid #3f5a44;
+}
+
+.hud-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background-color: #c9b26b;
+    transition: width 0.5s ease;
+}
+
+.hud-bars { display: flex; gap: 20px; }
+
+.bar-row { display: flex; align-items: center; gap: 8px; }
+
+.bar-name { letter-spacing: 1px; opacity: 0.75; width: 7ch; }
+
+.bar-track {
+    position: relative;
+    width: 110px;
+    height: 10px;
+    background-color: #1c2e20;
+    border: 1px solid #3f5a44;
+}
+
+/* the centre line, because these go negative */
+.bar-track::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #3f5a44;
+}
+
+.bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transition: left 0.45s ease, width 0.45s ease;
+}
+
+.bar-fill.ambition { background-color: #c9b26b; }
+.bar-fill.love     { background-color: #d9534f; }
+.bar-fill.freedom  { background-color: #7a9a7e; }
+
+/* where a quest would leave you, shown while hovering it */
+.bar-ghost {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    opacity: 0;
+    background-image: repeating-linear-gradient(
+        45deg, rgba(232, 227, 208, 0.55) 0 2px, transparent 2px 4px);
+    transition: opacity 0.2s, left 0.2s, width 0.2s;
+}
+
+#hud.previewing .bar-ghost { opacity: 1; }
+
+.bar-num { width: 3ch; text-align: right; color: #c9b26b; }
+
+.hud-meta { display: flex; gap: 18px; margin-left: auto; opacity: 0.8; }
+
+/* ---- secrets, whispers, notes -------------------------------------- */
+
+.secret {
+    position: absolute;
+    width: 480px;
+    font-size: 24px;
+    font-style: italic;
+    opacity: 0.55;
+    color: #c9b26b;
+    transition: opacity 0.3s;
+}
+
+.secret:hover { opacity: 1; }
+
+#secret-north  { top: 80px;   left: 1200px; }
+#secret-west   { top: 1800px; left: 20px;   }
+#secret-east   { top: 660px;  left: 2060px; text-align: right; }
+#secret-south  { top: 2550px; left: 1300px; }
+#secret-center { top: 1300px; left: 1300px; }
+#secret-corner { top: 2570px; left: 2000px; text-align: right; }
+
+.whisper { position: absolute; width: 480px; font-size: 24px; opacity: 0.6; }
+#whisper-1 { top: 1360px; left: 700px; }
+
+.reveal { color: #c9b26b; text-decoration: underline dotted; cursor: help; }
+.reveal-text { opacity: 0; transition: opacity 0.4s; font-style: italic; }
+.reveal:hover .reveal-text { opacity: 1; }
+
+.lost {
+    position: absolute;
+    width: 420px;
+    padding: 22px 28px;
+    font-size: 24px;
+    border: 2px dotted #c9b26b;
+    background-color: #1c2e20;
+    transform: rotate(-3deg);
+    z-index: 1;
+    color: #f2ead0;
+}
+
+#lost-hiker { top: 180px; left: 620px; }
+#lost-note  { top: 760px; left: 1000px; transform: rotate(4deg); background-color: #3a3410; }
+
+.lost .small { font-size: 18px; }
+
+/* ---- the main quest ------------------------------------------------ */
+
+#main-quest {
+    position: absolute;
+    width: 440px;
+    padding: 28px 32px;
+    border: 4px solid #c9b26b;
+    background-color: #2a2411;
+    color: #f2ead0;
+    z-index: 2;
+    transition: box-shadow 0.4s;
+}
+
+#main-quest:hover { box-shadow: 0 0 0 6px rgba(201, 178, 107, 0.18); }
+
+#main-quest h2 {
+    font-size: 30px;
+    letter-spacing: 4px;
+    text-align: center;
+    color: #c9b26b;
+}
+
+.objective { font-size: 22px; font-weight: bold; text-align: center; }
+
+a { color: #c9b26b; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- the ending ---------------------------------------------------- */
+
+#ending {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: rgba(10, 16, 11, 0.93);
+    animation: fade 0.6s ease;
+}
+
+#ending[hidden] { display: none; }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.ending-card {
+    width: 620px;
+    max-width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 36px 40px;
+    border: 3px double #c9b26b;
+    background-color: #142417;
+}
+
+.ending-card h2 {
+    margin-bottom: 18px;
+    font-size: 30px;
+    letter-spacing: 2px;
+    color: #c9b26b;
+}
+
+/* headings that are full sentences get a smaller step */
+.ending-card h2.long {
+    font-size: 21px;
+    line-height: 1.3;
+    letter-spacing: 1px;
+}
+
+.ending-card p { margin-bottom: 14px; }
+
+.ledger {
+    margin: 22px 0;
+    padding-left: 20px;
+    font-size: 15px;
+    opacity: 0.85;
+}
+
+.ledger li { margin-bottom: 6px; }
+
+#again {
+    margin-top: 8px;
+    padding: 10px 22px;
+    border: 2px solid #c9b26b;
+    background-color: transparent;
+    color: #c9b26b;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    font-style: italic;
+    cursor: pointer;
+}
+
+#again:hover { background-color: #c9b26b; color: #0f1a12; }
+
+/* respect a reader who does not want things moving */
+@media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
