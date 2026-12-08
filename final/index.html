@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Side Quest Map</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- The HUD is fixed, so it stays put while the map scrolls underneath.
+     Everything in it is filled in by js/map.js. -->
+<div id="hud">
+    <div class="hud-time">
+        <span class="hud-label">hours left today</span>
+        <span class="hud-clock" id="clock">16</span>
+        <span class="hud-track"><span class="hud-fill" id="time-fill"></span></span>
+    </div>
+
+    <div class="hud-bars" id="bars"></div>
+
+    <div class="hud-meta">
+        <span id="explored">map seen: 0%</span>
+        <span id="done">side quests: 0 of 7</span>
+        <span id="quest-cost">main quest: 8h</span>
+    </div>
+</div>
+
+<!-- The map. 2600 x 2600, scrolled both ways, same as the original. -->
+<div id="map">
+
+    <div class="camp" id="start">
+        <h1>The Side Quest Map</h1>
+        <p>You are here. You have <strong>one day</strong> and the main quest is somewhere on this map.</p>
+        <p>Everything else is a side quest. <span class="hint">Scroll in any direction.</span></p>
+        <p class="small">↑ ↓ ← → &nbsp; or click a quest to travel to it</p>
+        <p class="small claim">The original version of this map said the side quests were the thing stopping you. That was the joke. This version is the argument that it had it backwards.</p>
+    </div>
+
+    <img src="img/compass.svg" alt="A compass with every needle pointing to a side quest" id="compass">
+
+    <!-- Side quests. data-* holds the cost and what it moves. -->
+    <div class="quest" id="quest-coffee" data-cost="1" data-a="0" data-l="1" data-f="1">
+        <h2>One More Coffee</h2>
+        <p>Not for the caffeine. For the ten minutes of standing in a kitchen not being asked anything.</p>
+        <p class="small">Repeatable in real life. Once here.</p>
+        <button class="do">do it &middot; 1h</button>
+    </div>
+
+    <div class="quest" id="quest-tabs" data-cost="1" data-a="2" data-l="0" data-f="-1">
+        <h2>Close the 47 Tabs</h2>
+        <p>You will open twelve new ones. But the ones you close were from Tuesday and you are not going to read them.</p>
+        <p class="small">Difficulty: <span class="hard">impossible</span></p>
+        <button class="do">do it &middot; 1h</button>
+    </div>
+
+    <div class="quest" id="quest-room" data-cost="2" data-a="1" data-l="0" data-f="2">
+        <h2>Reorganize the Room</h2>
+        <p>It was fine. You know it was fine. You also know you think better in it afterwards, which is annoying but true.</p>
+        <button class="do">do it &middot; 2h</button>
+    </div>
+
+    <div class="quest" id="quest-scroll" data-cost="2" data-a="0" data-l="-1" data-f="-2">
+        <h2>Scroll</h2>
+        <p>You are literally doing it right now. This is the one that is actually what the original map accused all the others of being.</p>
+        <p class="small">Reward: none. Cost: two hours and a vague flatness.</p>
+        <button class="do">do it &middot; 2h</button>
+    </div>
+
+    <div class="quest" id="quest-playlist" data-cost="2" data-a="0" data-l="1" data-f="1">
+        <h2>The Perfect Study Playlist</h2>
+        <p>Three hours in, zero songs played, zero pages read &mdash; except you now have a playlist, and you will use it for a year.</p>
+        <button class="do">do it &middot; 2h</button>
+    </div>
+
+    <div class="quest" id="quest-call" data-cost="1" data-a="0" data-l="3" data-f="0">
+        <h2>Call Grandma</h2>
+        <p>It was on the sticky note under "buy milk". It has been on the sticky note for three weeks. It takes eleven minutes.</p>
+        <p class="small">The only quest on this map that expires.</p>
+        <button class="do">do it &middot; 1h</button>
+    </div>
+
+    <div class="quest" id="quest-outside" data-cost="3" data-a="0" data-l="2" data-f="3">
+        <h2>Go Outside</h2>
+        <p>Away from the keyboard. The whole point of a screensaver is that it runs when you are not there, and the whole point of a day is roughly the same.</p>
+        <p class="small">Costs the most. Worth the most.</p>
+        <button class="do">do it &middot; 3h</button>
+    </div>
+
+    <!-- Secrets, unchanged in tone but rewritten for the new argument -->
+    <p class="secret" id="secret-north">you went all the way up here. there is nothing up here. that is allowed.</p>
+    <p class="secret" id="secret-west">a reminder from past you: the deadline did not move. neither did the rest of your life.</p>
+    <p class="secret" id="secret-east">the side quests will still be there tomorrow. that was never the problem.</p>
+    <p class="secret" id="secret-south">if you found this one you have scrolled 2600 pixels. that is commitment. imagine that on a Tuesday.</p>
+    <p class="secret" id="secret-center">you found the exact center of the map. nothing here either, but nice aim.</p>
+    <p class="secret" id="secret-corner">the very last pixel. congratulations, you are thorough.</p>
+
+    <p class="whisper" id="whisper-1">psst. hover over <span class="reveal">this sentence<span class="reveal-text"> (the real side quest is naps)</span></span> for a surprise.</p>
+
+    <div class="lost" id="lost-hiker">
+        <p>🥾 A lost hiker. They have been looking for the main quest since 2019.</p>
+        <p class="small">Tip: it moves. That is why they have not found it.</p>
+    </div>
+    <div class="lost" id="lost-note">
+        <p>📝 Sticky note: "buy milk, finish the assignment, call grandma"</p>
+        <p class="small">Two of three are on this map. One of them is a side quest. Guess which.</p>
+    </div>
+
+    <!-- The main quest. js/map.js drops it somewhere different every load. -->
+    <div id="main-quest">
+        <h2>MAIN QUEST</h2>
+        <p class="objective">Submit the assignment due at 11:59.</p>
+        <p id="main-quest-body">You scrolled past the side quests to get here, so you already know the trick: the main quest was never hidden. It just was not where you were looking.</p>
+        <p class="small" id="main-quest-note"></p>
+        <button class="do" id="submit-quest">submit it &middot; <span id="submit-cost">8</span>h</button>
+    </div>
+
+</div>
+
+<!-- The ending. Hidden until the day runs out or the main quest is done. -->
+<div id="ending" hidden>
+    <div class="ending-card">
+        <h2 id="ending-title"></h2>
+        <div id="ending-body"></div>
+        <ol class="ledger" id="ending-ledger"></ol>
+        <button id="again">run the day again</button>
+    </div>
+</div>
+
+<script src="js/map.js"></script>
+</body>
+</html>
